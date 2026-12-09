@@ -35,19 +35,19 @@ export const DashboardPage: React.FC = () => {
   });
 
   const stats = [
-    { label: 'Companies & Clients', value: companies.filter((c) => !c.archived).length, icon: Building2, color: 'text-blue-600' },
-    { label: 'Published Forms', value: forms.filter((f) => f.status === 'published').length, icon: FileText, color: 'text-indigo-600' },
-    { label: 'Active Requests', value: collectionRequests.filter((r) => r.status === 'active').length, icon: Send, color: 'text-emerald-600' },
-    { label: 'Shared Invitations', value: invitations.filter((i) => i.status !== 'revoked').length, icon: Link2, color: 'text-cyan-600' },
-    { label: 'In Progress', value: filteredSubmissions.filter((s) => s.status === 'in_progress').length, icon: Clock, color: 'text-amber-600' },
-    { label: 'Submitted / Review', value: filteredSubmissions.filter((s) => ['submitted', 'under_review', 'resubmitted'].includes(s.status)).length, icon: CheckCircle2, color: 'text-blue-600' },
-    { label: 'Corrections Requested', value: filteredSubmissions.filter((s) => s.status === 'corrections_requested').length, icon: AlertTriangle, color: 'text-orange-600' },
-    { label: 'Approved', value: filteredSubmissions.filter((s) => s.status === 'approved').length, icon: CheckCircle2, color: 'text-emerald-600' },
-    { label: 'Uploaded Documents', value: filteredSubmissions.reduce((acc, s) => acc + s.files.length, 0), icon: FolderOpen, color: 'text-purple-600' },
+    { label: 'Companies & Clients', value: companies.filter((c) => !c.archived).length, icon: Building2, color: 'text-blue-600', to: '/admin/companies' },
+    { label: 'Published Forms', value: forms.filter((f) => f.status === 'published').length, icon: FileText, color: 'text-indigo-600', to: '/admin/forms' },
+    { label: 'Active Requests', value: collectionRequests.filter((r) => r.status === 'active').length, icon: Send, color: 'text-emerald-600', to: '/admin/requests' },
+    { label: 'Shared Invitations', value: invitations.filter((i) => i.status !== 'revoked').length, icon: Link2, color: 'text-cyan-600', to: '/admin/links' },
+    { label: 'In Progress', value: filteredSubmissions.filter((s) => s.status === 'in_progress').length, icon: Clock, color: 'text-amber-600', to: '/admin/submissions' },
+    { label: 'Submitted / Review', value: filteredSubmissions.filter((s) => ['submitted', 'under_review', 'resubmitted'].includes(s.status)).length, icon: CheckCircle2, color: 'text-blue-600', to: '/admin/review' },
+    { label: 'Corrections Requested', value: filteredSubmissions.filter((s) => s.status === 'corrections_requested').length, icon: AlertTriangle, color: 'text-orange-600', to: '/admin/submissions' },
+    { label: 'Approved', value: filteredSubmissions.filter((s) => s.status === 'approved').length, icon: CheckCircle2, color: 'text-emerald-600', to: '/admin/export' },
+    { label: 'Uploaded Documents', value: filteredSubmissions.reduce((acc, s) => acc + s.files.length, 0), icon: FolderOpen, color: 'text-purple-600', to: '/admin/media' },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Dashboard</h1>
@@ -115,9 +115,10 @@ export const DashboardPage: React.FC = () => {
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div
+            <Link
               key={stat.label}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+              to={stat.to}
+              className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
             >
               <div>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
@@ -126,7 +127,7 @@ export const DashboardPage: React.FC = () => {
               <div className="rounded-lg bg-slate-50 p-2.5 dark:bg-slate-800">
                 <Icon className={`h-5 w-5 ${stat.color}`} />
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>

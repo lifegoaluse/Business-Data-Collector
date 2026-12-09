@@ -121,8 +121,8 @@ export const AdminLayout: React.FC = () => {
       >
         <div className="flex h-14 items-center justify-between border-b border-slate-200 px-3 dark:border-slate-800">
           {!collapsed && (
-            <Link to="/admin/dashboard" className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700 text-xs font-bold text-white">
+            <Link to="/admin/dashboard" className="flex min-w-0 items-center gap-2.5 font-semibold text-slate-900 dark:text-white">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-xs font-bold text-white">
                 BDC
               </div>
               <span className="truncate text-sm">{settings.appName}</span>
