@@ -28,6 +28,7 @@ import {
   demoSubmissions,
 } from '@/data/demoData';
 import { SYSTEM_TEMPLATES } from '@/data/templates';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 interface AuthUser {
   uid: string;
@@ -130,6 +131,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [settings, setSettings] = useState<WorkspaceSettings>(() =>
     loadPersistedState('settings', demoSettings)
   );
+
+  // Load submissions from Supabase on mount
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    supabase
+      .from('submissions')
+      .select('*')
+      .order('updated_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!error && data && data.length > 0) {
+          const mapped: Submission[] = data.map((row) => ({
+            id: row.id,
+            referenceNumber: row.reference_number,
+            workspaceId: row.workspace_id,
+            collectionRequestId: row.collection_request_id ?? undefined,
+            invitationId: row.invitation_id ?? undefined,
+            companyId: row.company_id ?? undefined,
+            formId: row.form_id,
+            formVersion: row.form_version,
+            respondentName: row.respondent_name ?? undefined,
+            respondentEmail: row.respondent_email ?? undefined,
+            status: row.status as SubmissionStatus,
+            completionPercentage: row.completion_percentage,
+            answers: row.answers ?? {},
+            responseStates: row.response_states ?? {},
+            files: row.files ?? [],
+            reviews: row.reviews ?? {},
+            correctionRequests: row.correction_requests ?? [],
+            lastSavedAt: row.last_saved_at ?? undefined,
+            submittedAt: row.submitted_at ?? undefined,
+            createdAt: row.created_at,
+            updatedAt: row.updated_at,
+          }));
+          setSubmissions((prev) => {
+            const ids = new Set(mapped.map((m) => m.id));
+            return [...mapped, ...prev.filter((p) => !ids.has(p.id))];
+          });
+        }
+      });
+  }, []);
 
   useEffect(() => {
     if (theme === 'dark') {
@@ -320,6 +361,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addAudit('INVITATION_REVOKED', 'invitation', id, 'Revoked invitation link');
   };
 
+  const syncSubmissionToSupabase = (sub: Submission) => {
+    if (!isSupabaseConfigured) return;
+    void supabase.from('submissions').upsert({
+      id: sub.id,
+      reference_number: sub.referenceNumber,
+      workspace_id: sub.workspaceId,
+      collection_request_id: sub.collectionRequestId ?? null,
+      invitation_id: sub.invitationId ?? null,
+      company_id: sub.companyId ?? null,
+      form_id: sub.formId,
+      form_version: sub.formVersion,
+      respondent_name: sub.respondentName ?? null,
+      respondent_email: sub.respondentEmail ?? null,
+      status: sub.status,
+      completion_percentage: sub.completionPercentage,
+      answers: sub.answers,
+      response_states: sub.responseStates,
+      files: sub.files,
+      reviews: sub.reviews,
+      correction_requests: sub.correctionRequests,
+      last_saved_at: sub.lastSavedAt ?? null,
+      submitted_at: sub.submittedAt ?? null,
+      created_at: sub.createdAt,
+      updated_at: sub.updatedAt,
+    });
+  };
+
   const upsertSubmission = (sub: Submission) => {
     setSubmissions((prev) => {
       const exists = prev.some((s) => s.id === sub.id);
@@ -328,6 +396,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return [sub, ...prev];
     });
+    syncSubmissionToSupabase(sub);
   };
 
   const updateSubmissionStatus = (id: string, status: SubmissionStatus) => {
