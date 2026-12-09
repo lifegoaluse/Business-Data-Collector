@@ -221,8 +221,14 @@ export const AdminLayout: React.FC = () => {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-              Demo Workspace Mode
+            <span
+              className={`rounded px-2 py-0.5 text-xs font-medium ${
+                import.meta.env.VITE_DEMO_MODE === 'false'
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+              }`}
+            >
+              {import.meta.env.VITE_DEMO_MODE === 'false' ? 'Production Workspace' : 'Demo Workspace Mode'}
             </span>
           </div>
 
