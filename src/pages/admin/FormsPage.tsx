@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Copy, Edit, ExternalLink, FileText, Plus, Send } from 'lucide-react';
+import { Copy, Edit, ExternalLink, FileText, Link2, Plus, Send } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { StatusBadge } from '@/components/common/StatusBadge';
 
 export const FormsPage: React.FC = () => {
   const { forms, addForm, publishForm } = useApp();
   const navigate = useNavigate();
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleDuplicate = (formId: string) => {
     const src = forms.find((f) => f.id === formId);
@@ -50,11 +51,11 @@ export const FormsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {forms.map((form) => (
           <div
             key={form.id}
-            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
           >
             <div>
               <div className="flex items-start justify-between gap-2">
@@ -96,13 +97,26 @@ export const FormsPage: React.FC = () => {
                 </button>
               )}
               {form.status === 'published' && (
-                <Link
-                  to={`/f/${form.slug}`}
-                  target="_blank"
-                  className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" /> Open
-                </Link>
+                <>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${window.location.origin}/f/${form.slug}`);
+                      setCopiedId(form.id);
+                      setTimeout(() => setCopiedId(null), 2000);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300"
+                  >
+                    <Link2 className="h-3.5 w-3.5" />
+                    {copiedId === form.id ? 'Copied!' : 'Copy Link'}
+                  </button>
+                  <Link
+                    to={`/f/${form.slug}`}
+                    target="_blank"
+                    className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" /> Open
+                  </Link>
+                </>
               )}
               <Link
                 to="/admin/requests"

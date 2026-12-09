@@ -1,22 +1,34 @@
 import React, { useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { AlertTriangle, Check, CheckCircle2, X } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { AlertTriangle, Check, CheckCircle2, Download, X } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import {
+  downloadBlob,
+  exportSubmissionExcel,
+  exportSubmissionJSON,
+  exportSubmissionPDF,
+} from '@/engines/exportEngine';
 
 export const ReviewPage: React.FC = () => {
   const { submissionId } = useParams();
+  const navigate = useNavigate();
   const {
     submissions,
     forms,
+    companies,
     updateFieldReview,
     updateSubmissionStatus,
     createCorrectionRequest,
   } = useApp();
 
+  const sortedSubmissions = [...submissions].sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  );
   const submission =
-    submissions.find((s) => s.id === submissionId) || submissions[0];
+    submissions.find((s) => s.id === submissionId) || sortedSubmissions[0];
   const form = forms.find((f) => f.id === submission?.formId);
+  const company = companies.find((c) => c.id === submission?.companyId);
   const [selectedForCorrection, setSelectedForCorrection] = useState<string[]>([]);
   const [correctionComment, setCorrectionComment] = useState('');
 
@@ -62,7 +74,45 @@ export const ReviewPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={submission.id}
+            onChange={(e) => navigate(`/admin/review/${e.target.value}`)}
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium dark:border-slate-700 dark:bg-slate-900"
+          >
+            {sortedSubmissions.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.referenceNumber} — {s.respondentName || 'Respondent'} ({s.status})
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => {
+              const json = exportSubmissionJSON(submission, 'raw');
+              downloadBlob(new Blob([json], { type: 'application/json' }), `${submission.referenceNumber}.json`);
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
+          >
+            <Download className="h-3.5 w-3.5" /> JSON
+          </button>
+          <button
+            onClick={() => {
+              const blob = exportSubmissionExcel(form, submission, company);
+              downloadBlob(blob, `${submission.referenceNumber}.xlsx`);
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
+          >
+            <Download className="h-3.5 w-3.5" /> Excel
+          </button>
+          <button
+            onClick={() => {
+              const blob = exportSubmissionPDF(form, submission, company);
+              downloadBlob(blob, `${submission.referenceNumber}.pdf`);
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
+          >
+            <Download className="h-3.5 w-3.5" /> PDF
+          </button>
           <button
             onClick={() => updateSubmissionStatus(submission.id, 'approved')}
             className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-emerald-700"

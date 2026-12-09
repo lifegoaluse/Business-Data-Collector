@@ -274,9 +274,75 @@ export const RespondentPortalPage: React.FC = () => {
         </div>
       </header>
 
-      <main className="mx-auto mt-6 max-w-3xl px-4">
+      <main className="mx-auto mt-6 max-w-5xl px-4">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Desktop Section Stepper Sidebar */}
+          <aside className="hidden lg:col-span-4 lg:block">
+            <div className="sticky top-20 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Form Sections ({visibleSections.length})
+              </div>
+              <div className="max-h-[70vh] space-y-1 overflow-y-auto pr-1">
+                {visibleSections.map((sec, idx) => {
+                  const isActive = !isReviewStep && idx === stepIdx;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => {
+                        setIsReviewStep(false);
+                        setStepIdx(idx);
+                      }}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                          : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                          isActive
+                            ? 'bg-blue-700 text-white'
+                            : 'bg-slate-100 text-slate-500 dark:bg-slate-800'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span className="truncate">{sec.title.replace(/^\d+\.\s*/, '')}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Form Card */}
+          <div className="lg:col-span-8">
+            {/* Mobile Section Quick-Jump */}
+            <div className="mb-4 lg:hidden">
+              <select
+                value={isReviewStep ? 'review' : stepIdx}
+                onChange={(e) => {
+                  if (e.target.value === 'review') {
+                    setIsReviewStep(true);
+                  } else {
+                    setIsReviewStep(false);
+                    setStepIdx(Number(e.target.value));
+                  }
+                }}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              >
+                {visibleSections.map((sec, idx) => (
+                  <option key={sec.id} value={idx}>
+                    Section {idx + 1}: {sec.title.replace(/^\d+\.\s*/, '')}
+                  </option>
+                ))}
+                <option value="review">Review & Submit</option>
+              </select>
+            </div>
+
         {!isReviewStep && currentSection ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-6">
               <div className="text-xs font-medium text-blue-700 dark:text-blue-400">
                 Section {stepIdx + 1} of {visibleSections.length}
@@ -537,6 +603,8 @@ export const RespondentPortalPage: React.FC = () => {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </main>
     </div>
   );
